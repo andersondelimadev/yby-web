@@ -5,6 +5,8 @@ import { InputField } from '@/shared/ui/InputField.jsx';
 import { SelectField } from '@/shared/ui/SelectField.jsx';
 import { Button } from '@/shared/ui/Button.jsx';
 import { clientRepository } from '@/services/repositories/clientRepository.js';
+import { organizationRepository } from '@/services/repositories/organizationRepository.js';
+import { ORGANIZATION_TYPES, ORGANIZATION_STATUS } from '@/domain/constants/organizationTypes.js';
 import { useCepLookup } from '@/shared/hooks/useCepLookup.js';
 import { BRAZILIAN_STATES } from '@/services/cepService.js';
 
@@ -87,8 +89,20 @@ export function ClientForm({ onCancel, onSuccess }) {
     try {
       setLoading(true);
       await clientRepository.create(formData);
+      const createdOrg = await organizationRepository.create({
+        name: formData.social_name,
+        shortName: formData.social_name,
+        cnpj: formData.cnpj,
+        type: ORGANIZATION_TYPES.CLIENTE,
+        status: ORGANIZATION_STATUS.ATIVA,
+        city: formData.city || 'Fortaleza',
+        state: formData.state || 'CE',
+        neighborhood: formData.neighborhood || '',
+        phone: formData.phone || '',
+        email: formData.email || '',
+      });
       toast.success('Cliente/PEV cadastrado com sucesso!');
-      if (onSuccess) onSuccess();
+      if (onSuccess) onSuccess(createdOrg);
     } catch (err) {
       toast.error('Erro ao cadastrar cliente.');
     } finally {

@@ -3,6 +3,8 @@ import { toast } from 'sonner';
 import { InputField } from '@/shared/ui/InputField.jsx';
 import { Button } from '@/shared/ui/Button.jsx';
 import { cooperativeRepository } from '@/services/repositories/cooperativeRepository.js';
+import { organizationRepository } from '@/services/repositories/organizationRepository.js';
+import { ORGANIZATION_TYPES, ORGANIZATION_STATUS } from '@/domain/constants/organizationTypes.js';
 
 export function CooperativeForm({ onCancel, onSuccess }) {
   const [formData, setFormData] = useState({
@@ -17,8 +19,15 @@ export function CooperativeForm({ onCancel, onSuccess }) {
     try {
       setLoading(true);
       await cooperativeRepository.create(formData);
+      const createdOrg = await organizationRepository.create({
+        name: formData.name,
+        shortName: formData.name,
+        type: ORGANIZATION_TYPES.COOPERATIVA,
+        status: ORGANIZATION_STATUS.ATIVA,
+        employees: formData.employees,
+      });
       toast.success('Cooperativa cadastrada com sucesso!');
-      if (onSuccess) onSuccess();
+      if (onSuccess) onSuccess(createdOrg);
     } catch (err) {
       toast.error('Erro ao cadastrar cooperativa.');
     } finally {

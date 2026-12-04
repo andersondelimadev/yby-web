@@ -1,11 +1,12 @@
 import React from 'react';
-import { useSearchParams } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import { PageHeader } from '@/shared/layout/PageHeader.jsx';
 import { PillTabs } from '@/shared/ui/PillTabs.jsx';
 import { ClientForm } from './components/ClientForm.jsx';
 import { CooperativeForm, ManagerForm } from './components/CooperativeForm.jsx';
 
 export function CadastroPage() {
+  const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
   const rawTab = searchParams.get('tab') || 'cliente';
   const activeTab = rawTab === 'gestor' ? 'usuario' : rawTab;
@@ -18,6 +19,12 @@ export function CadastroPage() {
 
   const handleTabChange = (newTab) => {
     setSearchParams({ tab: newTab });
+  };
+
+  const handleOrganizationCreated = (createdOrg) => {
+    if (createdOrg?.id) {
+      navigate(`/admin/organizacoes/${createdOrg.id}`);
+    }
   };
 
   return (
@@ -35,8 +42,12 @@ export function CadastroPage() {
       />
 
       {/* Formulário da Aba Ativa */}
-      {activeTab === 'cliente' && <ClientForm onCancel={() => {}} />}
-      {activeTab === 'cooperativa' && <CooperativeForm onCancel={() => {}} />}
+      {activeTab === 'cliente' && (
+        <ClientForm onCancel={() => navigate('/admin/organizacoes')} onSuccess={handleOrganizationCreated} />
+      )}
+      {activeTab === 'cooperativa' && (
+        <CooperativeForm onCancel={() => navigate('/admin/organizacoes')} onSuccess={handleOrganizationCreated} />
+      )}
       {(activeTab === 'usuario' || activeTab === 'gestor') && <ManagerForm onCancel={() => {}} />}
     </div>
   );

@@ -92,7 +92,7 @@ export function OrganizacoesPage() {
               currentPage={currentPage}
               totalPages={totalPages}
               onPageChange={setCurrentPage}
-              onShow={(org) => modals.setViewingOrg(org)}
+              onShow={actions.openShow}
               onEdit={(org) => modals.setEditingOrg(org)}
               onDelete={(org) => modals.setDeletingOrg(org)}
               onToggleStatus={actions.handleToggleStatus}
@@ -105,7 +105,7 @@ export function OrganizacoesPage() {
               <OrganizationMobileCard
                 key={org.id}
                 org={org}
-                onShow={(o) => modals.setViewingOrg(o)}
+                onShow={actions.openShow}
                 onEdit={(o) => modals.setEditingOrg(o)}
                 onDelete={(o) => modals.setDeletingOrg(o)}
                 onToggleStatus={actions.handleToggleStatus}
@@ -171,7 +171,7 @@ export function OrganizacoesPage() {
           <OrganizationShowModal
             organization={modals.viewingOrg}
             saving={saving}
-            onClose={() => modals.setViewingOrg(null)}
+            onClose={actions.closeShow}
             onEdit={(org) => modals.setEditingOrg(org)}
             onDelete={(org) => modals.setDeletingOrg(org)}
             onRequestAddPoint={() =>

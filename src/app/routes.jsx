@@ -58,6 +58,7 @@ export function AppRoutes() {
           <Route path="/cadastro" element={<CadastroPage />} />
           <Route path="/edicao" element={<EdicaoPage />} />
           <Route path="/admin/organizacoes" element={<OrganizacoesPage />} />
+          <Route path="/admin/organizacoes/:id" element={<OrganizacoesPage />} />
           <Route path="/admin/usuarios" element={<UsuariosPage />} />
           <Route path="/admin/rotinas" element={<RotinasPage />} />
           <Route path="/admin" element={<Navigate to="/admin/organizacoes" replace />} />

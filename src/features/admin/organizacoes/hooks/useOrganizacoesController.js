@@ -1,8 +1,12 @@
-import { useState, useEffect, useMemo } from 'react';
+import { useState, useEffect, useMemo, useCallback } from 'react';
+import { useNavigate, useParams } from 'react-router-dom';
 import { toast } from 'sonner';
 import { organizationRepository } from '@/services/repositories/organizationRepository.js';
 
 export function useOrganizacoesController() {
+  const navigate = useNavigate();
+  const { id: routeOrgId } = useParams();
+
   const [organizations, setOrganizations] = useState([]);
   const [allOrganizations, setAllOrganizations] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -62,6 +66,46 @@ export function useOrganizacoesController() {
     setCurrentPage(1);
   }, [search, type, status]);
 
+  useEffect(() => {
+    if (!routeOrgId) {
+      setViewingOrg(null);
+      return;
+    }
+
+    const matched = allOrganizations.find((item) => item.id === routeOrgId);
+    if (matched) {
+      setViewingOrg(matched);
+      return;
+    }
+
+    let cancelled = false;
+    organizationRepository.getById(routeOrgId).then((found) => {
+      if (!cancelled && found) {
+        setViewingOrg(found);
+      }
+    });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [routeOrgId, allOrganizations]);
+
+  const openShow = useCallback(
+    (org) => {
+      if (!org?.id) return;
+      setViewingOrg(org);
+      navigate(`/admin/organizacoes/${org.id}`);
+    },
+    [navigate]
+  );
+
+  const closeShow = useCallback(() => {
+    setViewingOrg(null);
+    if (routeOrgId) {
+      navigate('/admin/organizacoes');
+    }
+  }, [navigate, routeOrgId]);
+
   const handleToggleStatus = async (org) => {
     try {
       const updated = await organizationRepository.toggleStatus(org.id);
@@ -88,6 +132,7 @@ export function useOrganizacoesController() {
         setAllOrganizations((prev) => [created, ...prev]);
         toast.success(`Organização "${created.name}" cadastrada com sucesso!`);
         setIsCreating(false);
+        openShow(created);
       }
     } catch (err) {
       toast.error('Erro ao salvar organização.');
@@ -103,7 +148,7 @@ export function useOrganizacoesController() {
       setOrganizations((prev) => prev.filter((item) => item.id !== deletingOrg.id));
       setAllOrganizations((prev) => prev.filter((item) => item.id !== deletingOrg.id));
       if (viewingOrg?.id === deletingOrg.id) {
-        setViewingOrg(null);
+        closeShow();
       }
       toast.success(`Organização "${deletingOrg.name}" excluída com sucesso.`);
     } catch (err) {
@@ -216,6 +261,8 @@ export function useOrganizacoesController() {
       setPointModalState,
     },
     actions: {
+      openShow,
+      closeShow,
       handleToggleStatus,
       handleSave,
       handleDelete,
