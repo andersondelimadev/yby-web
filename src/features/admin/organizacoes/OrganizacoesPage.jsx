@@ -6,6 +6,7 @@ import { Button } from '@/shared/ui/Button.jsx';
 import { EmptyState } from '@/shared/ui/EmptyState.jsx';
 import { OrganizacoesSkeleton } from '@/shared/ui/skeletons/OrganizacoesSkeleton.jsx';
 import { OrganizationFilterBar } from './components/OrganizationFilterBar.jsx';
+import { CreationFlowSelector } from './components/CreationFlowSelector.jsx';
 import { OrganizationTable } from './components/OrganizationTable.jsx';
 import { OrganizationMobileCard } from './components/OrganizationMobileCard.jsx';
 import { OrganizationModal } from './components/OrganizationModal.jsx';
@@ -63,6 +64,12 @@ export function OrganizacoesPage() {
             </Button>
           </div>
         }
+      />
+
+      {/* Seletor de Fluxo de Cadastro */}
+      <CreationFlowSelector
+        value={modals.creationFlow}
+        onChange={modals.setCreationFlow}
       />
 
       {/* Barra de Filtros */}
@@ -146,6 +153,7 @@ export function OrganizacoesPage() {
       {(modals.isCreating || modals.editingOrg) && (
         <OrganizationModal
           organization={modals.editingOrg}
+          creationFlow={modals.creationFlow}
           saving={saving}
           onClose={() => {
             modals.setIsCreating(false);
@@ -166,8 +174,7 @@ export function OrganizacoesPage() {
       {modals.viewingOrg &&
         !modals.editingOrg &&
         !modals.deletingOrg &&
-        !modals.isCreating &&
-        !modals.pointModalState && (
+        !modals.isCreating && (
           <OrganizationShowModal
             organization={modals.viewingOrg}
             saving={saving}

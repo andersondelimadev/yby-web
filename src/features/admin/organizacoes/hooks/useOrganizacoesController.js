@@ -21,7 +21,8 @@ export function useOrganizacoesController() {
   const [currentPage, setCurrentPage] = useState(1);
   const pageSize = 8;
 
-  // Modais
+  // Modais e Fluxo de Criação ('show' | 'show-open' | 'wizard' | 'single')
+  const [creationFlow, setCreationFlow] = useState('show');
   const [isCreating, setIsCreating] = useState(false);
   const [viewingOrg, setViewingOrg] = useState(null);
   const [editingOrg, setEditingOrg] = useState(null);
@@ -118,7 +119,7 @@ export function useOrganizacoesController() {
     }
   };
 
-  const handleSave = async (formData) => {
+  const handleSave = async (formData, initialPointData = null) => {
     try {
       setSaving(true);
       if (editingOrg) {
@@ -127,12 +128,22 @@ export function useOrganizacoesController() {
         toast.success(`Organização "${updated.name}" atualizada com sucesso!`);
         setEditingOrg(null);
       } else {
-        const created = await organizationRepository.create(formData);
+        let created = await organizationRepository.create(formData);
+        if (initialPointData && initialPointData.nickname) {
+          created = await organizationRepository.addCollectionPoint(created.id, initialPointData);
+        }
         setOrganizations((prev) => [created, ...prev]);
         setAllOrganizations((prev) => [created, ...prev]);
         toast.success(`Organização "${created.name}" cadastrada com sucesso!`);
         setIsCreating(false);
         openShow(created);
+        if (creationFlow === 'show-open') {
+          setPointModalState({
+            mode: 'create',
+            organization: created,
+            point: null,
+          });
+        }
       }
     } catch (err) {
       toast.error('Erro ao salvar organização.');
@@ -249,6 +260,8 @@ export function useOrganizacoesController() {
       handleClearFilters,
     },
     modals: {
+      creationFlow,
+      setCreationFlow,
       isCreating,
       setIsCreating,
       viewingOrg,
